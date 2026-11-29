@@ -29,3 +29,10 @@
 - 上品な大人っぽいショットも、文章は明るく品よく。体つきや色っぽさに触れる言葉は使わない。AI情報（isAiGenerated=true）をつける。
 - 画像のフォルダが空・読めないときは、オフショットを使わずに通常の投稿で作る。
 - 受け取り済み：`ig/tool/offshot/ginkgo-walk.png`（2026-11-22、イチョウ並木の散歩。晩秋・休日・金運の黄色の話題に。第2週 11/23 で使用）／`ig/tool/offshot/window-reading.png`（2026-11-22、秋の窓辺で読書。おうち時間・冬の暮らしの話題に。第2週 11/27 で使用）
+
+## 2026-11-29 追加（【11/26 方針変更】対応）
+- 1枚目用：`python3 ig/tool/render_cover.py cover.json ig/wN`。ナビ子の絵を大きく、上の帯に大きな問いかけ1行だけ（顔と体に文字を重ねない）。2枚目以降の説明は render.py で作る。
+- リール：`ig/tool/reel.py` の `make(out, shots)`（japan-power-spots の ig/reels/hook.py と同じ考え方）。1080×1920・約8.5秒・2秒ごとに切り替え・無音トラック付き。絵は下、文字は上の帯。静止画は mode='in'/'out'（ゆっくりズーム）か 'pan'（横移動）。使用例は ig/w3/build.py。
+- `ig/tool/base/`：Googleドライブ「ナビ子_オフショット／ベース_20261126」の高画質のナビ子（1080×1350）。guide-smile（ジャケット・ほほえみ）／guide-key（鍵を持つ・新居）／snow-evening-coat（雪の夕方・コート）／shrine-winter-pray（雪の神社・手を合わせる、赤い実と鳥居）。リールと1枚目に使いやすい。
+- 受け取り済み：`ig/tool/offshot/winter-flowers.png`（2026-11-29、部屋に花を飾る。第3週 12/1 と 12/5 リールで使用）／`ig/tool/offshot/evening-lights.png`（2026-11-29、夕暮れのイルミネーション。第3週 12/3 リールで使用）
+- 数字の参考：共同投稿者 @nigihayahi03 を付けた 11/19 の投稿だけリーチ39（ほかは1〜4）。お試しリール以外のリールには共同投稿者を付けてみる。
