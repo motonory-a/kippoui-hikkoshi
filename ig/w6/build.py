@@ -271,7 +271,7 @@ if __name__ == '__main__':
     make_reel(f'{OUT}/r1.mp4', [
         {'art': A, 'dur': 2.1, 'big': 'なぜ冬至に\nゆず湯？', 'small': '12月22日（火）は冬至', 'mode': 'in'},
         {'art': A, 'dur': 2.1, 'big': '冬至＝湯治\n柚子＝融通', 'small': '語呂合わせと言われています', 'size': 112, 'mode': 'pan'},
-        {'art': A, 'dur': 2.1, 'big': 'かぼちゃは\n「なんきん」', 'small': '「ん」がつく運盛りの食べ物', 'size': 112, 'mode': 'in'},
+        {'art': A, 'dur': 2.1, 'big': '冬至のあとは\n昼がのびる', 'small': '新しい年の準備を始める合図に', 'size': 112, 'mode': 'in'},
         {'art': A, 'dur': 2.4, 'big': '2027年の\n吉方位は？', 'small': '星ごとに連載中\nプロフィールのリンクから', 'size': 112, 'mode': 'out'},
     ])
     grid_preview([f'{OUT}/r1_cover.jpg', f'{OUT}/c1a.jpg', f'{OUT}/c2a.jpg'], f'{OUT}/_grid_check.jpg')
