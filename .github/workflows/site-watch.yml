@@ -19,7 +19,7 @@ jobs:
         timeout-minutes: 33
         run: |
           python3 -m venv "$RUNNER_TEMP/watch-env"
-          "$RUNNER_TEMP/watch-env/bin/pip" install -q playwright==1.55.0
+          "$RUNNER_TEMP/watch-env/bin/pip" install -q playwright==1.55.0 lxml==6.1.1
           "$RUNNER_TEMP/watch-env/bin/python" .github/site_watch.py > "$RUNNER_TEMP/watch.md"
       - name: Save report on a separate branch
         if: always() && !cancelled()
