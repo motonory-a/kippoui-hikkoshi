@@ -43,3 +43,8 @@ A free Japanese website that uses Nine Star Ki (kyusei kigaku) to show lucky dir
 - YouTube: https://www.youtube.com/@nigihayahi03/videos
 - Instagram: https://www.instagram.com/nigihayahi03/
 - LINE公式「アッキーの『ニギハヤヒと俺日記』公式」: https://lin.ee/wHX3skr3
+## 使い方とよくある質問
+
+- [よくある質問](https://motonory-a.github.io/kippoui-hikkoshi/#faq)
+- [生年月日を入力](https://motonory-a.github.io/kippoui-hikkoshi/#form)
+- [引越しの心得を見る](https://motonory-a.github.io/kippoui-hikkoshi/#tips)
