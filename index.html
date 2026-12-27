@@ -1152,10 +1152,24 @@ header.top{border-bottom-color:#f1efe8}
  ]
 }
 </script>
+<style id="koyomiStyle">
+@media(max-width:480px){.links a[href="#form"]{display:none}}
+.kyd{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:25px;line-height:1.4;color:#0c1838}
+.kyr{font-size:16px;margin:2px 0 8px}.kyr b{font-size:20px;margin-right:6px}
+.kyt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.kyt span{padding:3px 12px;border-radius:999px;font-weight:700;font-size:15px}
+.kyt .g{background:#f5e8c4;color:#664a08;border:1px solid #d4ac52}.kyt .c{background:#fff;color:#4a5166;border:1px dashed #7b8194}
+.kyh{border-top:1px solid #eadcb6;padding-top:12px;margin-top:12px}.kyh p{margin:4px 0}
+.kynav{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}.kynav button{min-width:48px;min-height:44px;border-radius:999px;border:1px solid #0c1838;background:#fff;color:#0c1838;font-size:15px;padding:4px 12px}.kynav button:disabled{opacity:.35}.kynav b{font-size:19px}
+.kyg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.kyg i{font-style:normal;text-align:center;font-size:13px;color:#454c60}
+.kyg button{border:1px solid #e3e0d6;border-radius:8px;background:#fff;color:#131a33;padding:4px 0;min-height:60px;font:inherit;font-size:16px;line-height:1.25;cursor:pointer;display:block}.kyg button small{display:block;font-size:12px;color:#454c60}
+.kyg .mv{background:#f5e8c4;border-color:#d4ac52}.kyg .ng{background:#f1f2f5}.kyg .td{outline:2.5px solid #0c1838}.kyg .on{background:#0c1838;color:#f3dc95}.kyg .on small{color:#f3dc95}
+.kynext{margin:8px 0;padding-left:1.2em}.kynext li{margin:4px 0}
+.yk{border:1px solid #eadcb6;border-radius:14px;padding:12px 16px;margin:12px 0;background:#fffaf0}.yk b{font-size:20px;color:#0c1838}
+</style>
 </head>
 <body>
 <header class="top">
-  <nav class="bar"><span class="brand">開運！吉方位　引越しナビ</span><span class="links"><a href="#form">鑑定する</a><a href="#tips">引越しの心得</a></span></nav>
+  <nav class="bar"><span class="brand">開運！吉方位　引越しナビ</span><span class="links"><a href="#koyomi">今日の暦</a><a href="#form">鑑定する</a><a href="#tips">引越しの心得</a></span></nav>
   <div class="heroTxt">
     <h1>開運！吉方位<br>引越しナビ</h1>
     <p class="sub">いつ、どの方位へ動くか。</p>
@@ -1166,6 +1180,13 @@ header.top{border-bottom-color:#f1efe8}
 <div id="loading">住所データを準備しています…</div>
 
 <section class="card hidden" id="starCard"></section>
+
+<section class="card" id="koyomi">
+  <h2>今日の暦と吉方位</h2>
+  <div id="kyToday"></div>
+  <button class="btn sub" type="button" id="kyMore" aria-expanded="false" aria-controls="kyCal">引越しに良い日をカレンダーで見る</button>
+  <div id="kyCal" class="hidden"></div>
+</section>
 
 <section class="card hidden" id="again">
   <div class="kicker2">おかえりなさい。</div>
@@ -1234,6 +1255,13 @@ header.top{border-bottom-color:#f1efe8}
   </div>
   <p class="saved" id="saved"></p>
   <p class="hint">生年月日と住所は、入力するとすぐにこのスマホの中だけに保存されます。どこにも送られません。<br><button class="linkbtn" id="forget" type="button" style="padding:0">記憶を消す</button></p>
+</section>
+
+<section class="card" id="yaku">
+  <h2>厄年と八方塞がり</h2>
+  <div class="hint">上で入れた生年月日を使います。性別を選ぶと、今年と来年が分かります。</div>
+  <div class="seg" id="yakuSeg"><button type="button" data-v="f">女性</button><button type="button" data-v="m">男性</button></div>
+  <div id="yakuOut" aria-live="polite"></div>
 </section>
 
 <div id="result" class="hidden">
@@ -1533,7 +1561,7 @@ function bdHTML(id,v,minY,maxY,word){const [y,m,d]=(v||'').split('-');
   <label><select data-bp="m"><option value="">--</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${m&&+m===i+1?'selected':''}>${i+1}</option>`).join('')}</select><span>月</span></label>
   <label><select data-bp="d"><option value="">--</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${d&&+d===i+1?'selected':''}>${i+1}</option>`).join('')}</select><span>日</span></label></div>
   <p class="bdwk">${y?wareki(+y)+word:'西暦4けたで入力してください(例:1980)'}</p>`;}
-const BD={birth:[1900,2026,'生まれ'],found:[1800,2026,'設立'],rep:[1900,2026,'生まれ']};
+const BDY=new Date(Date.now()+9*3600e3).getUTCFullYear(),BD={birth:[1900,BDY,'生まれ'],found:[1800,BDY,'設立'],rep:[1900,BDY,'生まれ']};
 function bdMount(id,v){const [mn,mx,w]=BD[id];const r=$(id);r.innerHTML=bdHTML(id,v,mn,mx,w);const yi=r.querySelector('[data-bp="y"]'),wk=r.querySelector('.bdwk');
   r.addEventListener('change',()=>$('err').textContent='');
   yi.addEventListener('input',()=>{yi.value=yi.value.replace(/[^0-9]/g,'').slice(0,4);const y=+yi.value;wk.textContent=yi.value.length===4&&y>=mn&&y<=mx?wareki(y)+w:'西暦4けたで入力してください(例:1980)';if(yi.value.length===4)yi.blur();$('err').textContent='';});}
@@ -1926,6 +1954,7 @@ $('againEdit').onclick=()=>{$('again').classList.add('hidden');$('form').classLi
 $('forget').onclick=()=>{clearSaved();['From','To','Mid'].forEach(k=>{PICK[k]=null;$('addr'+k).value='';$('picked'+k).textContent='';});bdMount('birth');bdMount('found');bdMount('rep');$('err').textContent='記憶を消しました。';$('saved').textContent='';};
 restore();
 const READY=loadData();
+setTimeout(kyInit);
 $('form').addEventListener('input',queueSave);$('form').addEventListener('change',queueSave);$('form').addEventListener('click',e=>{if(e.target.closest('.seg,.sugg'))queueSave();});
 
 // ===== 地図 =====
@@ -2011,6 +2040,102 @@ $('pkOk').onclick=()=>{if(!PKPT)return;const k=PKKEY,r=k==='To'?+$('pkR').value:
   queueSave();closePicker();if(k==='Mid'&&STATE)renderMid();if(k==='To'&&STATE)run();};
 document.querySelectorAll('.mapbtn').forEach(b=>b.onclick=()=>openPicker(b.dataset.k));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('picker').classList.contains('hidden'))closePicker();});
+
+// ===== 毎日の暦(六曜・吉日・避けたい日)と厄年 =====
+// 新月(Meeusの式)。日本時間の日付にする
+function newMoonJd(k){
+  const T=k/1236.85,E=1-0.002516*T-0.0000074*T*T,s=x=>Math.sin(rad(x));
+  const M=2.5534+29.1053567*k-0.0000014*T*T,Mp=201.5643+385.81693528*k+0.0107582*T*T,F=160.7108+390.67050284*k-0.0016118*T*T,O=124.7746-1.56375588*k+0.0020672*T*T;
+  let j=2451550.09766+29.530588861*k+0.00015437*T*T;
+  j+=-0.4072*s(Mp)+0.17241*E*s(M)+0.01608*s(2*Mp)+0.01039*s(2*F)+0.00739*E*s(Mp-M)-0.00514*E*s(Mp+M)+0.00208*E*E*s(2*M)-0.00111*s(Mp-2*F)-0.00057*s(Mp+2*F)+0.00056*E*s(2*Mp+M)-0.00042*s(3*Mp)+0.00042*E*s(M+2*F)+0.00038*E*s(M-2*F)-0.00024*E*s(2*Mp-M)-0.00017*s(O);
+  [[299.77,0.107408,.000325],[251.88,0.016321,.000165],[251.83,26.651886,.000164],[349.42,36.412478,.000126],[84.66,18.206239,.00011],[141.74,53.303771,.000062],[207.14,2.453732,.00006],[154.84,7.30686,.000056],[34.52,27.261239,.000047],[207.19,0.121824,.000042],[291.34,1.844379,.00004],[161.72,24.198154,.000037],[239.56,25.513099,.000035],[331.55,3.592518,.000023]].forEach(a=>j+=a[2]*s(a[0]+a[1]*k));
+  return j-69/86400; // 時刻系の差(ΔT)をおよそで引く
+}
+const nmCache={};
+function newMoonJ(k){return nmCache[k]??(nmCache[k]=Math.floor(newMoonJd(k)+0.5+9/24));}
+// 旧暦の月と日。中気の入らない月を閏月にする
+function kyureki(J){
+  let k=Math.round((J-2451550)/29.530589)+1;while(newMoonJ(k)>J)k--;
+  const y=fromJdn(J).y,z=[];for(let Y=y-1;Y<=y+1;Y++)for(let a=0;a<360;a+=30)z.push({j:termJdn(Y,a),n:(a/30+1)%12+1});
+  // 春分(0度)=2月、雨水(330度)=1月、冬至(270度)=11月
+  const has=i=>z.filter(t=>t.j>=newMoonJ(i)&&t.j<newMoonJ(i+1)).map(t=>t.n);
+  let i=k,h=has(i),leap=false;while(!h.length){i--;leap=true;h=has(i);}
+  // 中気が2つ入る月は、前の月の続きの番号にする
+  let m=h[0];if(h.length>1&&!h.includes(11)){const p=has(i-1);if(p.length)m=p[p.length-1]%12+1;}else if(h.includes(11))m=11;
+  return {m,d:J-newMoonJ(k)+1,leap};
+}
+const ROKU=['大安','赤口','先勝','友引','先負','仏滅'];
+const ROKU_T={'大安':'一日を通して良いとされる日','友引':'昼は避け、朝と夕方が良いとされる日','先勝':'午前が良いとされる日','先負':'午後が良いとされる日','赤口':'昼ごろだけ良いとされる日','仏滅':'大事なことは控えめにとされる日'};
+const IRYU=[['丑','午'],['酉','寅'],['子','卯'],['卯','辰'],['巳','午'],['酉','午'],['子','未'],['卯','申'],['酉','午'],['酉','戌'],['亥','子'],['卯','子']];
+const FUJO={1:3,7:3,2:2,8:2,3:1,9:1,4:4,10:4,5:5,11:5,6:6,12:6};
+const DOYO=[['春',27,45,'巳午酉'],['夏',117,135,'卯辰申'],['秋',207,225,'未酉亥'],['冬',297,315,'寅卯巳']];
+const kyCache={};
+function koyomi(J){
+  if(kyCache[J])return kyCache[J];
+  const q=kyureki(J),g=ganzhi(J),b=BR[g%12],mo=monthOf(J),good=[],care=[];
+  const rk=ROKU[(q.m+q.d)%6];
+  if(gzName(g)===['戊寅','甲午','戊申','甲子'][Math.floor(mo.idx/3)])good.push('天赦日');
+  if(IRYU[mo.idx].includes(b))good.push('一粒万倍日');
+  if(g===0)good.push('甲子の日');
+  if(gzName(g)==='己巳')good.push('己巳の日');else if(b==='巳')good.push('巳の日');
+  if(b==='寅')good.push('寅の日');
+  if(q.d%8===FUJO[q.m]%8)care.push('不成就日');
+  if(b==='亥寅午'[mo.idx%3])care.push('三隣亡');
+  const y=fromJdn(J).y;let doyo=null;
+  for(const [n,a,z,mabi] of DOYO){const s=termJdn(y,a),e=termJdn(y,z)-1;if(J>=s&&J<=e)doyo={n,mabi:mabi.includes(b)};}
+  if(doyo&&!doyo.mabi)care.push('土用');
+  // 引越しの日えらび:大安か吉日で、避けたい日が重ならない日
+  const move=(rk==='大安'||good.includes('天赦日')||good.includes('一粒万倍日'))&&rk!=='仏滅'&&!care.length;
+  return kyCache[J]={J,rk,good,care,doyo,q,gz:gzName(g),move};
+}
+// 数え年の厄年。男は25・42・61、女は19・33・37・61(神社やお寺、地域で違う)
+const YAKU={m:[25,42,61],f:[19,33,37,61]};
+function yakudoshi(by,sex,y){
+  const a=y-by+1;for(const n of YAKU[sex]){if(a===n-1)return {t:'前厄',a,n};if(a===n)return {t:'本厄',a,n,big:n===(sex==='m'?42:33)};if(a===n+1)return {t:'後厄',a,n};}
+  return {t:'',a};
+}
+
+// ===== 毎日の暦の画面 =====
+const kyTags=o=>`<div class="kyt">${o.good.map(x=>`<span class="g">${x}</span>`).join('')}${o.care.map(x=>`<span class="c">注意:${x}</span>`).join('')}</div>`;
+function kyProfile(){const v=bdRead('birth',false);if(segVal('modeSeg')!=='person'||v.err||!v.v)return null;const b=parseDate(v.v);return {b,list:[{...profileFrom(b.y,b.m,b.d,'あなた'),tag:''}]};}
+// 年・月・日の3つの盤がどれも吉の方位
+function kyDirs(J,list){const mo=monthOf(J);return PAL.map(p=>({p,g:monthGrade(mo,p,list)})).filter(x=>x.g.ok&&dayOk(J,x.p,list));}
+function kyDetail(J,head){
+  const o=koyomi(J),pr=kyProfile();
+  let h=`<div class="kyd">${head||''}${fmt(J,true,true)}</div><div class="kyr"><b>${o.rk}</b>${ROKU_T[o.rk]}</div>${kyTags(o)}<div class="hint">旧暦 ${o.q.leap?'閏':''}${o.q.m}月${o.q.d}日・日の干支 ${o.gz}${o.doyo?`・${o.doyo.n}の土用${o.doyo.mabi?'の間日(まび)':''}`:''}</div>`;
+  h+='<div class="kyh">';
+  if(pr){const d=kyDirs(J,pr.list);h+=`<b>この日の吉方位(${STAR[pr.list[0].H]})</b><p>${d.length?d.map(x=>`${x.g.mark}${dpill(x.p)}`).join(' '):'年・月・日がそろって吉の方位はありません。'}</p>`;}
+  else h+='<p>下の「情報を入れる」で生年月日を入れると、ここにその日の吉方位も出ます。</p>';
+  return h+'</div>';
+}
+let kyM=null,kySel=null;
+function renderToday(){$('kyToday').innerHTML=kyDetail(todayJ(),'');}
+function renderCal(){
+  const T=todayJ(),t0=fromJdn(T);if(kyM==null)kyM=t0.y*12+t0.m-1;const y=Math.floor(kyM/12),m=kyM%12+1,s=jdn(y,m,1),e=jdn(m===12?y+1:y,m===12?1:m+1,1)-1;
+  let h=`<div class="kynav"><button type="button" data-k="-1" ${kyM<=t0.y*12+t0.m-1?'disabled':''}>前の月</button><b>${y}年${m}月</b><button type="button" data-k="1" ${kyM>=t0.y*12+t0.m+22?'disabled':''}>次の月</button></div><div class="kyg">${[...WD].map(w=>`<i>${w}</i>`).join('')}${'<span></span>'.repeat((s+1)%7)}`;
+  for(let J=s;J<=e;J++){const o=koyomi(J);h+=`<button type="button" data-j="${J}" class="${o.move?'mv':o.care.length||o.rk==='仏滅'?'ng':''}${J===T?' td':''}${J===kySel?' on':''}" aria-label="${fmt(J,false,true)} ${[o.rk,...o.good,...o.care.map(c=>'注意 '+c)].join(' ')}${o.move?' 引越しに良い日':''}">${o.move?'○':''}${fromJdn(J).d}<small>${o.rk}</small></button>`;}
+  h+='</div><p class="hint">○と金色は、大安・天赦日・一粒万倍日のどれかで、仏滅や避けたい日と重ならない日。うすい灰色は、仏滅か、避けたいとされる日です。日を押すと、くわしく見られます。</p><div id="kySelBox" aria-live="polite">'+(kySel?kyDetail(kySel,''):'')+'</div>';
+  const N=[];for(let J=T;J<T+120&&N.length<6;J++)if(koyomi(J).move)N.push(J);
+  h+=`<div class="kyh"><b>これからの引越しに良い日</b><ul class="kynext">${N.map(J=>{const o=koyomi(J);return `<li>${fmt(J,true,true)}　${[o.rk==='大安'?'大安':'',...o.good].filter(Boolean).join('・')}</li>`}).join('')}</ul></div><details class="mini"><summary>言葉の意味</summary><div class="note"><b>天赦日</b> 百の神様が天に昇り、すべてを赦す日とされ、年に数回だけです。<br><b>一粒万倍日</b> 一粒のもみが万倍の稲穂になるという、始めごとに良いとされる日。<br><b>寅の日・巳の日・己巳の日・甲子の日</b> 金運や始めごとに良いとされる日。<br><b>不成就日</b> 物事が成就しにくいとされる日。<br><b>三隣亡</b> 建築や引越しを避ける習わしの日。<br><b>土用</b> 立春・立夏・立秋・立冬の前の約18日。土いじりや引越しを避ける習わしがあり、「間日」は良いとされます。<br>どれも昔からの暦の習わしです。地域や流派で違いがあり、良い結果や悪い結果を約束するものではありません。</div></details>`;
+  $('kyCal').innerHTML=h;
+}
+function renderYaku(){
+  const sv=loadSaved(),sx=sv.sex,v=bdRead('birth',false),O=$('yakuOut');if(segVal('modeSeg')!=='person'){O.innerHTML='<p>厄年は、個人の生年月日で見ます。上で「個人の引越し」を選んでください。</p>';return;}
+  if(v.err||!v.v){O.innerHTML='<p>上の「情報を入れる」で、生年月日を入れてください。</p>';return;}if(!sx){O.innerHTML='';return;}
+  const b=parseDate(v.v),pr=profileFrom(b.y,b.m,b.d,''),Y=fromJdn(todayJ()).y;
+  const row=y=>{const k=yakudoshi(b.y,sx,y),h=yearStar(y)===pr.H;return `<div class="yk"><div>${y}年(${wareki(y)})　数え年${k.a}歳</div><b>${k.t?k.t+(k.big&&k.t==='本厄'?'(大厄)':''):'厄年ではありません'}</b>${h?`<div><b>八方塞がり</b><br>${STAR[pr.H]}が方位盤の真ん中に入る年です。九星気学では、大きく動くより足もとを整える年とされます。立春から翌年の節分までです。</div>`:''}</div>`};
+  let n=Y+2;while(n<Y+60&&yakudoshi(b.y,sx,n).t!=='本厄')n++;const nk=yakudoshi(b.y,sx,n);
+  O.innerHTML=row(Y)+row(Y+1)+(nk.t==='本厄'?`<p>その次の本厄は、${n}年(数え年${nk.a}歳)です。</p>`:'')+'<p class="hint">厄年は、生まれた年を1歳とする数え年で見ています。男性は25・42・61歳、女性は19・33・37・61歳を本厄としました。神社やお寺、地域によって違うので、厄払いに行く先で確かめてください。</p>';
+}
+function kyInit(){
+  const refresh=()=>{renderToday();if(!$('kyCal').classList.contains('hidden'))renderCal();renderYaku();};
+  $('kyMore').onclick=()=>{const c=$('kyCal'),open=!c.classList.toggle('hidden');$('kyMore').setAttribute('aria-expanded',open);$('kyMore').textContent=open?'カレンダーを閉じる':'引越しに良い日をカレンダーで見る';if(open)renderCal();};
+  $('kyCal').onclick=e=>{const n=e.target.closest('[data-k]'),d=e.target.closest('[data-j]');if(n){kyM+=+n.dataset.k;kySel=null;renderCal();}else if(d){kySel=+d.dataset.j;renderCal();$('kySelBox').scrollIntoView({block:'nearest',behavior:'smooth'});}};
+  const sx=loadSaved().sex;$('yakuSeg').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===sx);b.onclick=()=>{const o=loadSaved();o.sex=b.dataset.v;saveSaved(o);setSeg('yakuSeg',o.sex);renderYaku();};});
+  $('form').addEventListener('change',refresh);$('form').addEventListener('click',e=>{if(e.target.closest('#modeSeg,#forget'))setTimeout(refresh);});
+  let day=todayJ();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayJ()!==day){day=todayJ();kyM=kySel=null;refresh();}});
+  refresh();
+}
 
 // ===== 用語の説明 =====
 const GLOSS={
