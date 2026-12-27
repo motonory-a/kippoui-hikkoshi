@@ -10,3 +10,5 @@
 - 地図は国土地理院の地理院タイル(淡色地図)とLeafletを使用。地図から場所を選べる・地図を押すとその場所の吉の時期が出る
 
 住所データ:Geolonia 住所データ(CC BY 4.0)
+
+暦と厄年:六曜は新月と中気から旧暦を計算。`node tests/koyomi.cjs` で2027年の公開一覧と照合、`node tests/koyomi-ui.cjs` で画面を確認(Playwright)
