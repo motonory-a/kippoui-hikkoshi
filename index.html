@@ -932,6 +932,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .copyurl .ci{width:13px;height:13px;border:1.6px solid currentColor;border-radius:3px;position:relative}
 .copyurl .ci:after{content:"";position:absolute;width:13px;height:13px;border:1.6px solid currentColor;border-radius:3px;left:3px;top:-5px;background:rgba(12,24,56,.55)}
 
+#tips .foldHead{scroll-margin-top:1px}
 .foldHead{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;font-family:inherit;color:var(--ink)}
 .foldHead h2{margin:0;font-size:20px;letter-spacing:.08em}
 .foldHead .fs{display:block;font-size:13px;color:var(--mute);margin-top:4px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:400;letter-spacing:.04em}
@@ -1304,6 +1305,11 @@ header.top{border-bottom-color:#f1efe8}
     <div id="midResult"></div>
   </section>
 
+  <section class="card" data-fold="近いうちに吉方位になる神社など">
+    <h2>縁起の良い土地</h2>
+    <div id="lands"></div>
+  </section>
+</div>
   <section class="card" id="tips" data-fold="引越し前の5つの心得">
     <h2>引越し前に知っておきたいこと</h2>
     <ul style="padding-left:1.2em;margin:0">
@@ -1314,11 +1320,6 @@ header.top{border-bottom-color:#f1efe8}
       <li>ここで出す結果は九星気学の一般的な考え方にもとづく目安です。最後はご自身の感覚と、実際の暮らしやすさで決めてください。</li>
     </ul>
   </section>
-  <section class="card" data-fold="近いうちに吉方位になる神社など">
-    <h2>縁起の良い土地</h2>
-    <div id="lands"></div>
-  </section>
-</div>
 </main>
 <div id="gloss" class="hidden" role="dialog" aria-modal="true"><div class="gl-in"><div class="gl-head"><b id="glT"></b><button id="glClose" type="button" aria-label="閉じる">×</button></div><p id="glB"></p></div></div>
 <div id="shareM" class="hidden" role="dialog" aria-modal="true"><div class="gl-in sh-in"><div class="gl-head"><b>結果の画像</b><button id="shClose" type="button" aria-label="閉じる">×</button></div><img id="shImg" alt="鑑定結果の画像"><p class="hint">画像を長押しすると保存できます。生年月日は載っていません。</p><button class="btn" id="shShare" type="button">共有する</button></div></div>
@@ -2133,6 +2134,40 @@ document.querySelectorAll('section[data-fold]').forEach(sec=>{
     if(open&&MAP)setTimeout(()=>MAP.invalidateSize(),50);};
 });
 function openFold(sec){const b=sec&&sec.querySelector('.foldHead');if(b&&b.getAttribute('aria-expanded')==='false')b.click();}
+// The five tips do not depend on a reading. Reopen even on a repeated #tips link.
+function revealTips(){
+  const active=location.hash==='#tips';
+  if('scrollRestoration' in history)history.scrollRestoration=active?'manual':'auto';
+  if(!active)return;
+  const sec=$('tips');
+  openFold(sec);
+  sec.querySelector('.foldHead').focus({preventScroll:true});
+  sec.querySelector('.foldHead').scrollIntoView({block:'start',behavior:'instant'});
+}
+document.querySelector('a[href="#tips"]').addEventListener('click',event=>{
+  if(location.hash==='#tips'){event.preventDefault();revealTips();}
+});
+window.addEventListener('hashchange',revealTips);
+window.addEventListener('pageshow',()=>{
+  if(location.hash!=='#tips')return;
+  revealTips();
+  // Late layout changes above the target must not move the heading offscreen.
+  // Stop following it as soon as the reader interacts.
+  const head=$('tips').querySelector('.foldHead');
+  const observer=new ResizeObserver(()=>{
+    if(location.hash==='#tips' && head.getAttribute('aria-expanded')==='true')
+      head.scrollIntoView({block:'start',behavior:'instant'});
+  });
+  const events=['pointerdown','wheel','keydown','pagehide','hashchange'];
+  function stop(){
+    observer.disconnect();
+    events.forEach(type=>window.removeEventListener(type,stop));
+  }
+  events.forEach(type=>window.addEventListener(type,stop,{passive:true}));
+  observer.observe(document.body);
+  setTimeout(stop,2000);
+});
+revealTips();
 window.addEventListener('beforeprint',()=>document.querySelectorAll('.foldBody').forEach(b=>b.dataset.wasHidden=b.classList.contains('hidden')?'1':''));
 // ===== リンクをコピー =====
 $('copyUrl').onclick=async()=>{const u='https://motonory-a.github.io/kippoui-hikkoshi/';const b=$('copyUrl');
