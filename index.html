@@ -53,8 +53,8 @@ input,select{width:100%;padding:10px 2px;border:0;border-bottom:1px solid #cdbf9
 select{background:linear-gradient(45deg,transparent 50%,var(--gold) 50%) right 8px center/6px 6px no-repeat;padding-right:22px}
 input:focus,select:focus{outline:0;border-bottom:2px solid var(--shu)}
 input::placeholder{color:#bdb2a2}
-.seg{display:flex;border-bottom:1px solid var(--line);gap:0}
-.seg button{flex:1;border:0;background:none;padding:10px 4px;font-size:15px;font-family:inherit;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;letter-spacing:.08em}
+.seg{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);gap:0}
+.seg button{flex:1 1 7em;min-width:0;overflow-wrap:anywhere;border:0;background:none;padding:10px 4px;font-size:15px;font-family:inherit;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;letter-spacing:.08em}
 .seg button{font-size:14px}
 .seg button.on{color:var(--ink);border-bottom-color:var(--shu)}
 .btn{display:block;width:100%;margin-top:28px;padding:15px;border:0;border-radius:2px;background:var(--shu);color:#fff;font-size:18px;letter-spacing:.5em;text-indent:.5em;font-family:"Shippori Mincho B1",serif;cursor:pointer}
@@ -68,8 +68,10 @@ input::placeholder{color:#bdb2a2}
 .hint{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.75}
 .hidden{display:none!important}
 details summary{font-size:13px;color:var(--ink2);cursor:pointer;margin-top:22px;letter-spacing:.08em}
-.bdin{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px}
-.bdin label{display:flex;align-items:baseline;gap:4px;margin:0;font-size:14px;color:var(--ink)}
+/* 数字の大きさに合わせて、年・月・日を単位ごとに折り返す */
+.bdin{display:flex;flex-wrap:wrap;gap:8px}
+.bdin label:first-child{flex:1.4 1 calc(5.2em + 28px)}
+.bdin label{flex:1 1 calc(3.3em + 31px);min-width:0;display:flex;align-items:baseline;gap:4px;margin:0;font-size:14px;color:var(--ink)}
 .bdin input,.bdin select{font-size:21px;text-align:center;text-align-last:center;font-family:"Shippori Mincho B1",serif}
 .bdin span{flex:none}
 .bdwk{font-size:12px;color:var(--mute);margin:4px 0 0}
@@ -103,7 +105,7 @@ a{color:var(--ink2);text-underline-offset:3px}
 .spot{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #f1ece2;font-size:14px}
 .spot .r{text-align:right;white-space:nowrap;font-size:12px;color:var(--mute)}
 #loading{font-size:12px;color:var(--mute);text-align:center;padding:14px 0 0}
-footer{text-align:center;font-size:11px;color:var(--mute);padding:28px 20px 40px;border-top:1px solid var(--line);letter-spacing:.06em}
+footer{overflow-wrap:anywhere;text-align:center;font-size:11px;color:var(--mute);padding:28px 20px 40px;border-top:1px solid var(--line);letter-spacing:.06em}
 /* 結果の主役 */
 .bestbox,.win{position:relative;padding:18px 0 16px 0;margin:6px 0;border-bottom:1px solid var(--line)}
 .bestbox .lbl,.win .lbl{font-size:12px;color:var(--mute);letter-spacing:.12em}
@@ -120,26 +122,31 @@ footer{text-align:center;font-size:11px;color:var(--mute);padding:28px 20px 40px
 ul{padding-left:1.1em}li{margin:4px 0}
 
 /* TOP画像：ナビ子（2026-11-15採用）。スマホは画像2:1＋下に文字、PCは画像右の夜空に文字 */
-header.top{position:relative;background-color:#0c1838;background-image:url(img/naviko-hero.jpg);background-image:image-set(url(img/naviko-hero.webp) type("image/webp"),url(img/naviko-hero.jpg) type("image/jpeg"));background-repeat:no-repeat;background-position:10% 44px;background-size:166.7% auto;padding:0 0 30px;color:#fff;overflow:hidden}
-header.top:after{content:"";position:absolute;left:0;right:0;top:calc(83.3vw + 4px);height:40px;background:linear-gradient(180deg,rgba(12,24,56,0),#0c1838);pointer-events:none}
-.bar{position:relative;z-index:2;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;border-bottom:1px solid rgba(217,180,106,.7);background:#0c1838}
+/* ナビの行数が増えても、その下から同じ比率で画像を表示する */
+header.top{position:relative;display:flex;flex-direction:column;background-color:#0c1838;padding:0 0 30px;color:#fff}
+header.top:before{content:"";height:83.3vw;background-image:url(img/naviko-hero.jpg);background-image:image-set(url(img/naviko-hero.webp) type("image/webp"),url(img/naviko-hero.jpg) type("image/jpeg"));background-repeat:no-repeat;background-position:10% 0;background-size:166.7% auto}
+.heroTxt:before{content:"";position:absolute;left:0;right:0;top:-40px;height:40px;background:linear-gradient(180deg,rgba(12,24,56,0),#0c1838);pointer-events:none}
+.bar{position:relative;z-index:2;order:-1;min-height:44px;display:flex;flex-wrap:wrap;column-gap:10px;justify-content:space-between;align-items:center;padding:0 12px;border-bottom:1px solid rgba(217,180,106,.7);background:#0c1838}
 .brand{font-family:"Shippori Mincho B1",serif;font-weight:600;font-size:14px;letter-spacing:.08em;color:#f6efe0}
-.links a{color:#f3ead2;text-decoration:none;font-size:12px;margin-left:14px;letter-spacing:.08em}
-.heroTxt{position:relative;z-index:2;margin-top:83.3vw;padding:18px 22px 0;text-align:center}
+.brand,.heroTxt h1,.heroTxt .sub,.copyurl,.btn,h2{text-wrap:balance}
+.links{display:flex;flex-wrap:wrap;gap:0 10px}
+.links a{display:inline-flex;align-items:center;min-height:44px;color:#f3ead2;text-decoration:none;font-size:12px;letter-spacing:.08em}
+.heroTxt{position:relative;z-index:2;padding:18px 22px 0;text-align:center}
 .heroTxt h1{font-family:"Shippori Mincho B1",serif;font-weight:600;font-size:clamp(34px,10vw,46px);line-height:1.3;letter-spacing:.06em;margin:0;color:#f6efe0}
 .heroTxt .sub{font-family:"Shippori Mincho B1",serif;font-size:clamp(16px,4.6vw,20px);letter-spacing:.24em;margin:12px 0 20px;color:#f1e8d4}
-.cta{display:inline-block;border:1px solid #d9b46a;color:#f6efe0;text-decoration:none;font-family:"Shippori Mincho B1",serif;font-size:16px;letter-spacing:.2em;padding:13px 28px;background:rgba(12,24,56,.35)}
+.cta{display:inline-block;max-width:100%;overflow-wrap:anywhere;text-wrap:balance;border:1px solid #d9b46a;color:#f6efe0;text-decoration:none;font-family:"Shippori Mincho B1",serif;font-size:16px;letter-spacing:.2em;padding:13px 28px;background:rgba(12,24,56,.35)}
 .cta:hover{background:rgba(217,180,106,.14)}
 .cta:focus-visible,.links a:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 @media (min-width:760px){
-  header.top{height:50vw;padding:0;background-size:100% 100%}
-  header.top:after{display:none}
-  /* スマホ用の切り出しを戻す */
-  header.top{background-position:0 0;background-size:100% 100%}
-  .bar{position:absolute;left:0;right:0;top:0;height:auto;padding:1.1vw 2.4vw;border-bottom-color:rgba(217,180,106,.75);background:linear-gradient(180deg,rgba(9,19,48,.62),rgba(9,19,48,.18))}
+  /* 画像と見出しを同じ行に重ね、ナビの最初の6.5vwを超える分だけ両方を下げる */
+  header.top{display:grid;grid-template-columns:100%;grid-template-rows:minmax(6.5vw,auto) auto;align-content:start;padding:0}
+  header.top:before{grid-area:2/1;margin-top:-6.5vw;height:50vw;background-position:0 0;background-size:100% 100%}
+  .heroTxt:before{display:none}
+  .bar{align-self:start;padding:1.1vw 2.4vw;border-bottom-color:rgba(217,180,106,.75);background:linear-gradient(180deg,rgba(9,19,48,.62),rgba(9,19,48,.18))}
   .brand{font-size:max(16px,1.45vw)}
-  .links a{font-size:max(13px,1.05vw);margin-left:3vw}
-  .heroTxt{position:absolute;left:58%;width:38%;top:22.5%;padding:0;margin:0}
+  .links{column-gap:3vw;margin-left:auto}
+  .links a{font-size:max(13px,1.05vw);min-height:0}
+  .heroTxt{grid-area:2/1;width:38%;margin:4.75vw 0 0 58%;padding:0 0 2vw}
   .heroTxt h1{font-size:4.6vw;line-height:1.26;letter-spacing:.08em}
   .heroTxt .sub{font-size:1.75vw;letter-spacing:.22em;margin:2.6vw 0 2.3vw}
   .cta{font-size:max(14px,1.45vw);padding:1.05vw 2.6vw}
@@ -149,7 +156,7 @@ header.top:after{content:"";position:absolute;left:0;right:0;top:calc(83.3vw + 4
 :root{--ink:#131a33;--ink2:#3b4361;--navy:#0c1838;--mute:#5f6679;--line:#d9dde6;--paper:#f8f7f3}
 body{font-size:16px;background:var(--paper)}
 header.top{border-bottom:26px solid #e2e8f1}
-@media (min-width:760px){header.top{height:calc(50vw + 26px)}}
+@media (min-width:760px){header.top{min-height:calc(50vw + 26px)}}
 h2{font-weight:800;font-size:27px;letter-spacing:.14em;color:var(--ink)}
 h3{font-weight:600;color:var(--ink)}
 label{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:18px;color:var(--ink);letter-spacing:.06em;margin:28px 0 4px}
@@ -928,9 +935,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .pkrb{display:flex;flex-wrap:wrap;gap:8px}
 .pkrb button{flex:1;min-width:64px;padding:10px 6px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-family:inherit;font-size:15px;cursor:pointer}
 .pkrb button.on{background:var(--navy);color:#fff;font-weight:700}
-.copyurl{display:inline-flex;margin:0 0 14px;align-items:center;gap:8px;white-space:nowrap;border:1px solid rgba(255,255,255,.55);background:rgba(12,24,56,.55);color:#fff;font-family:inherit;font-size:13px;padding:7px 16px;border-radius:999px;cursor:pointer;letter-spacing:.06em}
+.copyurl{display:inline-flex;margin:0 0 14px;align-items:center;gap:8px;max-width:100%;overflow-wrap:anywhere;white-space:normal;border:1px solid rgba(255,255,255,.55);background:rgba(12,24,56,.55);color:#fff;font-family:inherit;font-size:13px;padding:7px 16px;border-radius:999px;cursor:pointer;letter-spacing:.06em}
 .copyurl:hover{background:rgba(255,255,255,.15)}
-.copyurl .ci{width:13px;height:13px;border:1.6px solid currentColor;border-radius:3px;position:relative}
+.copyurl .ci{flex:none;width:13px;height:13px;border:1.6px solid currentColor;border-radius:3px;position:relative}
 .copyurl .ci:after{content:"";position:absolute;width:13px;height:13px;border:1.6px solid currentColor;border-radius:3px;left:3px;top:-5px;background:rgba(12,24,56,.55)}
 
 #tips .foldHead{scroll-margin-top:1px}
@@ -955,7 +962,7 @@ footer .copyurl:hover{background:#eef1f7}
 .gpsbtn{margin:8px 0 0 8px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-family:inherit;font-size:14px;padding:6px 14px;cursor:pointer}
 .gpsbtn:hover{background:#1a2a55}
 .cta{position:relative;overflow:hidden}
-.cta:after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,244,214,.55) 50%,rgba(255,255,255,0) 100%);transform:skewX(-20deg);pointer-events:none}
+.cta:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,244,214,.55) 50%,rgba(255,255,255,0) 100%);transform:skewX(-20deg);pointer-events:none}
 @media (prefers-reduced-motion:no-preference){
   .cta:after{animation:kiran 3.6s ease-in-out 1s infinite}
   @keyframes kiran{0%{left:-60%}35%{left:130%}100%{left:130%}}
@@ -1009,7 +1016,8 @@ select{padding-right:36px}
 input:focus,select:focus{border:2px solid #0c1838;box-shadow:0 0 0 4px rgba(184,149,90,.28);padding:11.5px 13.5px}
 select:focus{padding-right:35.5px}
 input::placeholder{color:#8f94a3}
-.bdin input,.bdin select{padding-left:12px}
+.bdin input,.bdin select{padding-inline:6px;min-width:0}
+.bdin select{padding-right:18px}
 label{color:#0c1838}
 .hint,.bdwk{color:#4a5166}
 :root{--mute:#4f5669}
