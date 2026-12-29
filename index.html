@@ -1253,8 +1253,8 @@ header.top{border-bottom-color:#f1efe8}
   <div class="err" id="err"></div>
   <button class="btn" id="go">引越しの日と場所を出す</button>
   </div>
-  <p class="saved" id="saved"></p>
-  <p class="hint">生年月日と住所は、入力するとすぐにこのスマホの中だけに保存されます。どこにも送られません。<br><button class="linkbtn" id="forget" type="button" style="padding:0">記憶を消す</button></p>
+  <p class="saved" id="saved" role="status"></p>
+  <p class="hint">入力した生年月日・会社の設立日、選んだ住所と位置（現在地を含む）、家族の呼び名・生年月日、鑑定の設定は、この端末のブラウザに自動保存します。<br>地図を開くと、表示範囲と縮尺に応じた地図画像を国土地理院から読み込みます。画像の番号から、表示した地域が国土地理院に伝わります。<br>保存した内容は入力欄の下の「記憶を消す」で消せます。<br><button class="linkbtn" id="forget" type="button" style="padding:0">記憶を消す</button></p>
 </section>
 
 <section class="card" id="yaku">
@@ -1575,7 +1575,8 @@ function bdRead(id,need){const [mn,mx]=BD[id];const r=$(id);const g=k=>+r.queryS
 const STORE='kaiun-hikkoshi-v1';
 function loadSaved(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return {}}}
 function saveSaved(o){try{localStorage.setItem(STORE,JSON.stringify(o))}catch(e){}}
-function clearSaved(){try{localStorage.removeItem(STORE)}catch(e){}}
+let locationRequest=0;
+function clearSaved(){try{localStorage.removeItem(STORE);return localStorage.getItem(STORE)===null;}catch(e){return false;}}
 
 let DATA=null,PREFS=[];
 const $=id=>document.getElementById(id);
@@ -1930,7 +1931,7 @@ function autoSave(){
   if(PICK.From)o.from=PICK.From;o.to=PICK.To||null;if(PICK.Mid)o.mid=PICK.Mid;
   saveSaved(o);
   let ok=false;try{ok=JSON.stringify(loadSaved())===JSON.stringify(o);}catch(e){}
-  const n=new Date();$('saved').textContent=ok?`✓ このスマホに保存しました(${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')})`:'このブラウザでは保存できない設定になっています(プライベートモードなど)';
+  const n=new Date();$('saved').textContent=ok?`✓ この端末のブラウザに保存しました(${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')})`:'この端末のブラウザに保存できませんでした。';
 }
 let asTimer=null;const queueSave=()=>{clearTimeout(asTimer);asTimer=setTimeout(autoSave,400);};
 function restore(){
@@ -1951,7 +1952,17 @@ function restore(){
 }
 $('againGo').onclick=async()=>{$('againGo').textContent='鑑定しています…';await READY;$('againGo').textContent='前回の内容で鑑定する';$('again').classList.add('hidden');$('form').classList.remove('hidden');run();};
 $('againEdit').onclick=()=>{$('again').classList.add('hidden');$('form').classList.remove('hidden');$('form').scrollIntoView({behavior:'smooth'});};
-$('forget').onclick=()=>{clearSaved();['From','To','Mid'].forEach(k=>{PICK[k]=null;$('addr'+k).value='';$('picked'+k).textContent='';});bdMount('birth');bdMount('found');bdMount('rep');$('err').textContent='記憶を消しました。';$('saved').textContent='';};
+$('forget').onclick=()=>{
+  clearTimeout(asTimer);
+  locationRequest++;
+  $('gpsBtn').textContent='現在地を使う';
+  $('saved').textContent='';
+  if(!clearSaved()){$('err').textContent='保存した内容を消せませんでした。ブラウザの設定を確認してください。';return;}
+  STATE=null;
+  $('result').classList.add('hidden');
+  $('againSum').textContent='';
+  $('famName').value='';
+  ['From','To','Mid'].forEach(k=>{PICK[k]=null;$('addr'+k).value='';$('picked'+k).textContent='';});bdMount('birth');bdMount('found');bdMount('rep');$('err').textContent='このブラウザに保存した内容を消しました。';$('saved').textContent='';};
 restore();
 const READY=loadData();
 setTimeout(kyInit);
@@ -2304,11 +2315,13 @@ $('gpsBtn').onclick=()=>{
   const e=$('gpsErr');e.textContent='';
   if(!navigator.geolocation){e.textContent='この端末では現在地を使えません。住所か地図で選んでください。';return;}
   $('gpsBtn').textContent='現在地を調べています…';
+  const id=++locationRequest;
   navigator.geolocation.getCurrentPosition(pos=>{
+    if(id!==locationRequest)return;
     const pt={lat:pos.coords.latitude,lon:pos.coords.longitude};const nm=nearestTown(pt);
     const c={label:nm.label.replace(/ 付近$/,'')+'(現在地)',lat:pt.lat,lon:pt.lon};PICK.From=c;$('addrFrom').value=c.label;$('pickedFrom').textContent='✓ '+c.label;$('pickedFrom').className='picked';
     $('gpsBtn').textContent='現在地を使う';queueSave();if(STATE)run();
-  },err=>{$('gpsBtn').textContent='現在地を使う';e.textContent=err.code===1?'位置情報の利用が許可されていません。iPhoneの「設定」→「プライバシーとセキュリティ」→「位置情報サービス」で、使っているブラウザを「使用中のみ許可」にしてください。':'現在地を取得できませんでした。電波の良い場所でもう一度押すか、住所で入れてください。';},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  },err=>{if(id!==locationRequest)return;$('gpsBtn').textContent='現在地を使う';e.textContent=err.code===1?'位置情報の利用が許可されていません。iPhoneの「設定」→「プライバシーとセキュリティ」→「位置情報サービス」で、使っているブラウザを「使用中のみ許可」にしてください。':'現在地を取得できませんでした。電波の良い場所でもう一度押すか、住所で入れてください。';},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 };
 
 // ===== 地図の全画面 =====
