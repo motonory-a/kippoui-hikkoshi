@@ -1241,7 +1241,7 @@ header.top{border-bottom-color:#f1efe8}
   <button class="btn" id="go">引越しの日と場所を出す</button>
   </div>
   <p class="saved" id="saved" role="status"></p>
-  <p class="hint">入力した生年月日・会社の設立日、選んだ住所と位置（現在地を含む）、家族の呼び名・生年月日、鑑定の設定は、この端末のブラウザに自動保存します。<br>地図を開くと、表示範囲と縮尺に応じた地図画像を国土地理院から読み込みます。画像の番号から、表示した地域が国土地理院に伝わります。<br>保存した内容は入力欄の下の「記憶を消す」で消せます。<br><button class="linkbtn" id="forget" type="button" style="padding:0">記憶を消す</button></p>
+  <p class="hint">入力した生年月日・会社の設立日、選んだ住所と位置（現在地を含む）、家族の呼び名・生年月日、鑑定の設定は、この端末のブラウザに自動保存します。<br>地図を開くと、表示範囲と縮尺に応じた地図画像を国土地理院から読み込みます。画像の番号から、表示した地域が国土地理院に伝わります。<br>「地図で見る」を押すと、仮住まい候補の緯度と経度をURLに含めてGoogle マップを開き、その地点がGoogleに伝わります。文字の表示にGoogle Fontsを利用します。<br>保存した内容は入力欄の下の「記憶を消す」で消せます。<br><button class="linkbtn" id="forget" type="button" style="padding:0">記憶を消す</button></p>
 </section>
 
 <div id="result" class="hidden">
@@ -1786,7 +1786,7 @@ function renderDest(){
   if(kt&&(!direct||kt.date2<Math.max(direct.mo.start,S.T)-0)){
     const pl=kt.place;const sea=pl&&pl.km>25;
     h+=`<div class="plan">
-      <div class="step">① <b>${fmt(kt.date1)}ごろ</b>、今の場所から<b>${PJ[kt.p1]}</b>へ約${Math.round(kt.sol.t)}kmの場所に仮住まい ${kt.g1.mark}<br><span class="hint">目安:${pl?pl.label+'付近':''}${sea?'(海上にかかるため、近くの陸地で同じ方位の場所を)':''} ${mapLink(kt.pt)}</span></div>
+      <div class="step">① <b>${fmt(kt.date1)}ごろ</b>、今の場所から<b>${PJ[kt.p1]}</b>へ約${Math.round(kt.sol.t)}kmの場所に仮住まい ${kt.g1.mark}<br><span class="hint">目安:${pl?pl.label+'付近':''}${sea?'(海上にかかるため、近くの陸地で同じ方位の場所を)':''} ${mapLink(kt.pt)}（押すと候補地点の緯度・経度をGoogleに送ります）</span></div>
       <div class="step">② そこで<b>${S.stay}日以上</b>寝泊まりする</div>
       <div class="step">③ <b>${fmt(kt.date2)}ごろ</b>、仮住まいから見て<b>${PJ[kt.p2]}</b>にあたる${S.to.label}へ本引越し ${kt.r.g.mark}<br><span class="hint">日も合う日:${daysStr(kt.r.days)}</span></div>
     </div><div class="hint">仮住まいの場所は計算上の目安です。実際の候補地は「5 仮住まい候補をチェック」で確かめられます。</div>`;
