@@ -5,8 +5,9 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CX2WH9VGQ5"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CX2WH9VGQ5');</script>
 <meta charset="utf-8">
-<link rel="preload" as="image" type="image/webp" href="img/naviko-hero.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" as="image" type="image/webp" href="img/naviko-1440.webp" media="(max-width:432px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="img/naviko-hero.webp" media="(min-width:433px)" fetchpriority="high">
 <meta name="msvalidate.01" content="62944BE4F0C3E710D853AB34235B8CB2" />
 <meta name="description" content="生年月日と現在の住所から、引越しの方位や時期の目安を地図で確認できます。家族での引越しや法人移転の候補を比べたいときに。方違えの手順も紹介します。">
 <meta property="og:title" content="引越しの吉方位と時期を九星気学で調べる｜開運！吉方位 引越しナビ">
@@ -125,6 +126,7 @@ ul{padding-left:1.1em}li{margin:4px 0}
 /* ナビの行数が増えても、その下から同じ比率で画像を表示する */
 header.top{position:relative;display:flex;flex-direction:column;background-color:#0c1838;padding:0 0 30px;color:#fff}
 header.top:before{content:"";height:83.3vw;background-image:url(img/naviko-hero.jpg);background-image:image-set(url(img/naviko-hero.webp) type("image/webp"),url(img/naviko-hero.jpg) type("image/jpeg"));background-repeat:no-repeat;background-position:10% 0;background-size:166.7% auto}
+@media(max-width:432px){header.top:before{background-image:image-set(url(img/naviko-1440.webp) type("image/webp"),url(img/naviko-hero.jpg) type("image/jpeg"))}}
 .heroTxt:before{content:"";position:absolute;left:0;right:0;top:-40px;height:40px;background:linear-gradient(180deg,rgba(12,24,56,0),#0c1838);pointer-events:none}
 .bar{position:relative;z-index:2;order:-1;min-height:44px;display:flex;flex-wrap:wrap;column-gap:10px;justify-content:space-between;align-items:center;padding:0 12px;border-bottom:1px solid rgba(217,180,106,.7);background:#0c1838}
 .brand{font-family:"Shippori Mincho B1",serif;font-weight:600;font-size:14px;letter-spacing:.08em;color:#f6efe0}
