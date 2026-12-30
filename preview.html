@@ -1670,6 +1670,25 @@ function run(){
   renderStars();renderBest();renderDest();renderMapCard();renderYearTabs();renderMonths();renderBoard(0);renderLands();renderMid();
   $('result').scrollIntoView({behavior:'smooth'});
 }
+// 表示中の結果だけ更新。編集中の住所・生年月日で再実行したり、保存し直したりしない。
+function refreshResultDay(T){
+  const S=STATE,ty=fromJdn(T).y,prev=S.months;
+  const year=$('yearTabs').querySelector('.on')?.dataset.ky;
+  S.T=T;
+  S.months=solarMonths(ty-1,ty+4).filter(m=>m.end>=T).slice(0,36);
+  const keep=i=>Math.max(0,S.months.findIndex(m=>m.start===prev[i]?.start));
+  S.sel=keep(S.sel);
+  renderStars();renderBest();renderDest();renderMid();renderLands();
+  if(prev[0].start!==S.months[0].start){
+    S.mapSel=keep(S.mapSel);
+    if(MAP)renderMapCard(true);
+    renderYearTabs();
+  }
+  renderMonths();
+  const tab=$('yearTabs').querySelector('[data-ky="'+year+'"]');
+  if(year && year!=='m' && tab)tab.click();
+  else renderBoard(S.sel);
+}
 function alertBox_old(msg){const n=$('go');n.textContent=msg;n.style.background='#a8473a';setTimeout(()=>{n.textContent='鑑定する';n.style.background='';},2200);}
 
 function dirFrom(a,b){
@@ -2097,9 +2116,11 @@ function quickHTML(prof,title,simple){
   h+='<div class="hint">年は立春(2月4日ごろ)で切り替わります。</div></div>';
   return h;
 }
+let quickShown=null;
 $('quickGo').onclick=async()=>{
   const q=quickProfiles();if(q.err){$('err1').textContent=q.err;return;}$('err1').textContent='';
-  $('quick').innerHTML=quickHTML(q.list)+'<button class="btn sub next" type="button" id="toStep2">住所を入れて、引越しの日と場所を出す</button>';
+  quickShown=q.list;
+  $('quick').innerHTML=quickHTML(quickShown)+'<button class="btn sub next" type="button" id="toStep2">住所を入れて、引越しの日と場所を出す</button>';
   $('toStep2').onclick=()=>{$('step2').classList.remove('hidden');$('step2').scrollIntoView({behavior:'smooth'});};
   $('step2').classList.remove('hidden');queueSave();
 };
@@ -2114,6 +2135,24 @@ function showStarCard(){
   c.classList.remove('hidden');$('starToForm').onclick=()=>{$('form').classList.remove('hidden');$('form').scrollIntoView({behavior:'smooth'});};
 }
 window.addEventListener('hashchange',showStarCard);showStarCard();
+{
+  let day=todayJ(),timer;
+  function checkDay(){
+    clearTimeout(timer);
+    timer=setTimeout(checkDay,86400000-(Date.now()+9*3600e3)%86400000+50);
+    const next=todayJ();
+    if(next===day)return;
+    day=next;
+    showStarCard();
+    const box=$('quick').querySelector('.qbox');
+    if(box && quickShown)box.outerHTML=quickHTML(quickShown);
+    if(STATE)refreshResultDay(day);
+  }
+  window.addEventListener('pageshow',checkDay);
+  window.addEventListener('focus',checkDay);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay();});
+  checkDay();
+}
 
 // ===== 家族 =====
 function renderFam(){

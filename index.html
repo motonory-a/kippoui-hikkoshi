@@ -5,8 +5,9 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CX2WH9VGQ5"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CX2WH9VGQ5');</script>
 <meta charset="utf-8">
-<link rel="preload" as="image" type="image/webp" href="img/naviko-hero.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" as="image" type="image/webp" href="img/naviko-1440.webp" media="(max-width:432px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="img/naviko-hero.webp" media="(min-width:433px)" fetchpriority="high">
 <meta name="msvalidate.01" content="62944BE4F0C3E710D853AB34235B8CB2" />
 <meta name="description" content="生年月日と現在の住所から、引越しの方位や時期の目安を地図で確認できます。家族での引越しや法人移転の候補を比べたいときに。方違えの手順も紹介します。">
 <meta property="og:title" content="引越しの吉方位と時期を九星気学で調べる｜開運！吉方位 引越しナビ">
@@ -125,6 +126,7 @@ ul{padding-left:1.1em}li{margin:4px 0}
 /* ナビの行数が増えても、その下から同じ比率で画像を表示する */
 header.top{position:relative;display:flex;flex-direction:column;background-color:#0c1838;padding:0 0 30px;color:#fff}
 header.top:before{content:"";height:83.3vw;background-image:url(img/naviko-hero.jpg);background-image:image-set(url(img/naviko-hero.webp) type("image/webp"),url(img/naviko-hero.jpg) type("image/jpeg"));background-repeat:no-repeat;background-position:10% 0;background-size:166.7% auto}
+@media(max-width:432px){header.top:before{background-image:image-set(url(img/naviko-1440.webp) type("image/webp"),url(img/naviko-hero.jpg) type("image/jpeg"))}}
 .heroTxt:before{content:"";position:absolute;left:0;right:0;top:-40px;height:40px;background:linear-gradient(180deg,rgba(12,24,56,0),#0c1838);pointer-events:none}
 .bar{position:relative;z-index:2;order:-1;min-height:44px;display:flex;flex-wrap:wrap;column-gap:10px;justify-content:space-between;align-items:center;padding:0 12px;border-bottom:1px solid rgba(217,180,106,.7);background:#0c1838}
 .brand{font-family:"Shippori Mincho B1",serif;font-weight:600;font-size:14px;letter-spacing:.08em;color:#f6efe0}
@@ -1716,6 +1718,25 @@ function run(){
   renderStars();renderBest();renderDest();renderMapCard();renderYearTabs();renderMonths();renderBoard(0);renderLands();renderMid();
   $('result').scrollIntoView({behavior:'smooth'});
 }
+// 表示中の結果だけ更新。編集中の住所・生年月日で再実行したり、保存し直したりしない。
+function refreshResultDay(T){
+  const S=STATE,ty=fromJdn(T).y,prev=S.months;
+  const year=$('yearTabs').querySelector('.on')?.dataset.ky;
+  S.T=T;
+  S.months=solarMonths(ty-1,ty+4).filter(m=>m.end>=T).slice(0,36);
+  const keep=i=>Math.max(0,S.months.findIndex(m=>m.start===prev[i]?.start));
+  S.sel=keep(S.sel);
+  renderStars();renderBest();renderDest();renderMid();renderLands();
+  if(prev[0].start!==S.months[0].start){
+    S.mapSel=keep(S.mapSel);
+    if(MAP)renderMapCard(true);
+    renderYearTabs();
+  }
+  renderMonths();
+  const tab=$('yearTabs').querySelector('[data-ky="'+year+'"]');
+  if(year && year!=='m' && tab)tab.click();
+  else renderBoard(S.sel);
+}
 function alertBox_old(msg){const n=$('go');n.textContent=msg;n.style.background='#a8473a';setTimeout(()=>{n.textContent='鑑定する';n.style.background='';},2200);}
 
 function dirFrom(a,b){
@@ -2204,7 +2225,25 @@ function kyInit(){
   $('kyCal').onclick=e=>{const n=e.target.closest('[data-k]'),d=e.target.closest('[data-j]');if(n){kyM+=+n.dataset.k;kySel=null;renderCal();}else if(d){kySel=+d.dataset.j;renderCal();$('kySelBox').scrollIntoView({block:'nearest',behavior:'smooth'});}};
   const sx=loadSaved().sex;$('yakuSeg').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===sx);b.onclick=()=>{const o=loadSaved();o.sex=b.dataset.v;saveSaved(o);setSeg('yakuSeg',o.sex);renderYaku();};});
   $('form').addEventListener('change',refresh);$('form').addEventListener('click',e=>{if(e.target.closest('#modeSeg,#forget'))setTimeout(refresh);});
-  let day=todayJ();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayJ()!==day){day=todayJ();kyM=kySel=null;refresh();}});
+  let day=todayJ(),timer;
+  function checkDay(){
+    clearTimeout(timer);
+    timer=setTimeout(checkDay,86400000-(Date.now()+9*3600e3)%86400000+50);
+    const next=todayJ();
+    if(next===day)return;
+    const prev=fromJdn(day);
+    if(kySel==null && kyM===prev.y*12+prev.m-1)kyM=null;
+    day=next;
+    refresh();
+    showStarCard();
+    const box=$('quick').querySelector('.qbox');
+    if(box && quickShown)box.outerHTML=quickHTML(quickShown);
+    if(STATE)refreshResultDay(day);
+  }
+  window.addEventListener('pageshow',checkDay);
+  window.addEventListener('focus',checkDay);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay();});
+  checkDay();
   refresh();
 }
 
@@ -2251,9 +2290,11 @@ function quickHTML(prof,title,simple){
   h+='<div class="hint">年は立春(2月4日ごろ)で切り替わります。</div></div>';
   return h;
 }
+let quickShown=null;
 $('quickGo').onclick=async()=>{
   const q=quickProfiles();if(q.err){$('err1').textContent=q.err;return;}$('err1').textContent='';
-  $('quick').innerHTML=quickHTML(q.list)+'<button class="btn sub next" type="button" id="toStep2">住所を入れて、引越しの日と場所を出す</button>';
+  quickShown=q.list;
+  $('quick').innerHTML=quickHTML(quickShown)+'<button class="btn sub next" type="button" id="toStep2">住所を入れて、引越しの日と場所を出す</button>';
   $('toStep2').onclick=()=>{$('step2').classList.remove('hidden');$('step2').scrollIntoView({behavior:'smooth'});};
   $('step2').classList.remove('hidden');queueSave();
 };
