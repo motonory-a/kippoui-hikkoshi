@@ -1160,6 +1160,15 @@ header.top{border-bottom-color:#f1efe8}
 .dlabel.ng{border:1.5px solid var(--dc);background:rgba(255,255,255,.95);color:#4f5669}
 .dlabel.ng .ddot{width:8px;height:8px;opacity:.75}
 </style>
+<style>
+/* A11Y-1033 */
+:focus-visible{outline:3px solid #163e72;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+/* 拡大時は開閉ボタンの補足を下段に送る */
+.foldHead{flex-wrap:wrap;min-height:44px}
+.foldHead>span:first-child{min-width:0;flex:1 1 12em;overflow-wrap:anywhere}
+.foldHead .fi{white-space:normal;max-width:100%;margin-inline-start:auto}
+.foldHead[aria-expanded=true] .fi{text-decoration:underline}
+</style>
 </head>
 <body>
 <header class="top">
