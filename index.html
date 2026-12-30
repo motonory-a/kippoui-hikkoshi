@@ -1202,7 +1202,7 @@ footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px
 <section class="card hidden" id="again">
   <div class="kicker2">おかえりなさい。</div>
   <div id="againSum" class="hint" style="margin:4px 0 0"></div>
-  <button class="btn" id="againGo">前回の内容で鑑定する</button>
+  <button class="btn" id="againGo">前回の入力を使って、もう一度調べる</button>
   <p class="hint" style="text-align:center;margin-top:8px"><button class="linkbtn" id="againEdit" type="button">内容を変えて鑑定する</button></p>
 </section>
 
@@ -1219,11 +1219,11 @@ footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px
     <div id="found"></div>
     <label>代表者の生年月日(任意)</label>
     <div id="rep"></div>
-    <div class="hint">代表者を入れると、会社と代表者の両方に合う方位だけを吉とします。</div>
+    <div class="hint">代表者の生年月日も入力すると、会社と代表者に共通する吉方位を表示します。</div>
   </div>
 
   <div class="err" id="err1"></div>
-  <button class="btn" id="quickGo">まずは吉方位を見る</button>
+  <button class="btn" id="quickGo">生年月日から方位の目安を見る</button>
   <div id="quick"></div>
 
   <div id="step2" class="hidden">
@@ -1245,7 +1245,7 @@ footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px
   <button class="mapbtn" type="button" data-k="To">地図から選ぶ</button>
   </div>
   <div id="rangeBox">
-  <label>どのくらいの範囲で探しますか</label>
+  <label>今の場所から、どのくらい離れた地域まで探しますか？</label>
   <select id="range"><option value="tiny">すぐ近く(1〜5km・同じ区や隣の町)</option><option value="near">近場(5〜30km)</option><option value="mid" selected>少し離れてもいい(30〜100km)</option><option value="far">遠くでもいい(100km〜)</option><option value="any">どこでもいい</option></select>
   <div class="hint">あなたに合う時期と方位、その方位にある候補エリアを出します。</div>
   </div>
@@ -1254,10 +1254,10 @@ footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px
   <details>
     <summary>細かい設定</summary>
     <label>方位の基準</label>
-    <div style="font-size:14px">真北(地図の北)で見ています。引越しの標準です。</div>
+    <div style="font-size:14px">このサイトでは、初めに地図の北（真北）を基準にします。</div>
     <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:8px"><input type="checkbox" id="magChk" style="width:auto;margin:0">磁北(方位磁石の北)で見る</label>
     <div class="hint">先生から磁北で見るように言われている場合だけチェックしてください。東京あたりで約7〜8°ずれます。</div>
-    <label>方違え(かたたがえ)の仮住まい期間</label>
+    <label>方違え（かたたがえ）で、一時的に別の場所に住む期間</label>
     <select id="stay"><option value="45">45日以上</option><option value="60" selected>60日以上</option><option value="90">90日以上</option></select>
   </details>
 
@@ -1265,12 +1265,12 @@ footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px
   <button class="btn" id="go">引越しの日と場所を出す</button>
   </div>
   <p class="saved" id="saved" role="status"></p>
-  <p class="hint">入力した生年月日・会社の設立日、選んだ住所と位置（現在地を含む）、家族の呼び名・生年月日、鑑定の設定は、この端末のブラウザに自動保存します。<br>地図を開くと、表示範囲と縮尺に応じた地図画像を国土地理院から読み込みます。画像の番号から、表示した地域が国土地理院に伝わります。<br>「地図で見る」を押すと、仮住まい候補の緯度と経度をURLに含めてGoogle マップを開き、その地点がGoogleに伝わります。利用状況の分析にはGoogle アナリティクスのタグを使います。閲覧や端末の情報がGoogleに送られ、Cookieが使われる場合があります。文字の表示にGoogle Fontsを利用します。<br>保存した内容は入力欄の下の「記憶を消す」で消せます。<br><button class="linkbtn" id="forget" type="button" style="padding:0">記憶を消す</button></p>
+  <p class="hint">入力した生年月日・会社の設立日、選んだ住所と位置（現在地を含む）、家族の呼び名・生年月日、鑑定の設定は、この端末のブラウザに自動保存します。<br>地図を開くと、表示範囲と縮尺に応じた地図画像を国土地理院から読み込みます。画像の番号から、表示した地域が国土地理院に伝わります。<br>「地図で見る」を押すと、仮住まい候補の緯度と経度をURLに含めてGoogle マップを開き、その地点がGoogleに伝わります。利用状況の分析にはGoogle アナリティクスのタグを使います。閲覧や端末の情報がGoogleに送られ、Cookieが使われる場合があります。文字の表示にGoogle Fontsを利用します。<br>保存した内容は入力欄の下の「このブラウザに保存した入力を消す」で消せます。<br><button class="linkbtn" id="forget" type="button" style="padding:0">このブラウザに保存した入力を消す</button></p>
 </section>
 
 <section class="card" id="yaku">
   <h2>厄年と八方塞がり</h2>
-  <div class="hint">上で入れた生年月日を使います。性別を選ぶと、今年と来年が分かります。</div>
+  <div class="hint">入力した生年月日を使います。性別を選ぶと、今年と来年の厄年・八方塞がりを調べられます。</div>
   <div class="seg" id="yakuSeg"><button type="button" data-v="f">女性</button><button type="button" data-v="m">男性</button></div>
   <div id="yakuOut" aria-live="polite"></div>
 </section>
@@ -1290,7 +1290,7 @@ footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px
 
   <section class="card" id="famCard">
     <h2>家族と一緒に引っ越す</h2>
-    <div class="hint" style="margin-top:0">家族を追加すると、全員に合う方位と日に切り替わります。</div>
+    <div class="hint" style="margin-top:0">家族を追加すると、全員に共通する方位と日を探します。</div>
     <div id="famList"></div>
     <div id="famAdd" class="hidden">
       <label for="famName">呼び名</label>
@@ -1305,7 +1305,7 @@ footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px
 
   <section class="card" id="mapCard">
     <h2>地図で見る</h2>
-    <div class="hint" style="margin-top:0">今の場所から見た方位を地図に重ねています。金色が最大吉方、淡い金色が吉方です。地図の好きな場所を押すと、その場所へ動くのに良い時期が出ます。</div>
+    <div class="hint" style="margin-top:0">今の場所から見た方位を地図に重ねています。金色が最大吉方、淡い金色が吉方です。地図で引越し先の候補を押すと、引越し時期の目安を見られます。</div>
     <label for="mapMonth" style="margin-top:14px">表示する月</label>
     <select id="mapMonth"></select>
     <div class="mapPrintCap" id="mapCap"></div>
@@ -1976,7 +1976,7 @@ function restore(){
     $('again').classList.remove('hidden');$('form').classList.add('hidden');
   }
 }
-$('againGo').onclick=async()=>{$('againGo').textContent='鑑定しています…';await READY;$('againGo').textContent='前回の内容で鑑定する';$('again').classList.add('hidden');$('form').classList.remove('hidden');run();};
+$('againGo').onclick=async()=>{$('againGo').textContent='鑑定しています…';await READY;$('againGo').textContent='前回の入力を使って、もう一度調べる';$('again').classList.add('hidden');$('form').classList.remove('hidden');run();};
 $('againEdit').onclick=()=>{$('again').classList.add('hidden');$('form').classList.remove('hidden');$('form').scrollIntoView({behavior:'smooth'});};
 $('forget').onclick=()=>{
   clearTimeout(asTimer);
