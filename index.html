@@ -1567,21 +1567,44 @@ const DCOL={N:['#2f4a7a','#e2e8f2'],NE:['#b8892e','#f5ecd6'],E:['#4d8a3a','#e3ef
 const dpill=p=>`<span class="dpill" style="--dc:${DCOL[p][0]};--dt:${DCOL[p][1]}">${PJ[p]}</span>`;
 // ===== 画面 =====
 function wareki(y){return y>=2019?'令和'+(y-2018===1?'元':y-2018)+'年':y>=1989?'平成'+(y-1988===1?'元':y-1988)+'年':y>=1926?'昭和'+(y-1925===1?'元':y-1925)+'年':y>=1912?'大正'+(y-1911===1?'元':y-1911)+'年':y>=1868?'明治'+(y-1867===1?'元':y-1867)+'年':'';}
-function bdHTML(id,v,minY,maxY,word){const [y,m,d]=(v||'').split('-');
-  return `<div class="bdin"><label><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1980" value="${y?+y:''}" data-bp="y"><span>年</span></label>
+function bdHTML(v,word){const [y,m,d]=(v||'').split('-');
+  return `<div class="bdin"><label><input type="text" inputmode="numeric" pattern="[0-9]{4}" placeholder="1980" value="${y?+y:''}" data-bp="y"><span>年</span></label>
   <label><select data-bp="m"><option value="">--</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${m&&+m===i+1?'selected':''}>${i+1}</option>`).join('')}</select><span>月</span></label>
   <label><select data-bp="d"><option value="">--</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${d&&+d===i+1?'selected':''}>${i+1}</option>`).join('')}</select><span>日</span></label></div>
   <p class="bdwk">${y?wareki(+y)+word:'西暦4けたで入力してください(例:1980)'}</p>`;}
-const BDY=new Date(Date.now()+9*3600e3).getUTCFullYear(),BD={birth:[1900,BDY,'生まれ'],found:[1800,BDY,'設立'],rep:[1900,BDY,'生まれ']};
-function bdMount(id,v){const [mn,mx,w]=BD[id];const r=$(id);r.innerHTML=bdHTML(id,v,mn,mx,w);const yi=r.querySelector('[data-bp="y"]'),wk=r.querySelector('.bdwk');
-  r.addEventListener('change',()=>$('err').textContent='');
-  yi.addEventListener('input',()=>{yi.value=yi.value.replace(/[^0-9]/g,'').slice(0,4);const y=+yi.value;wk.textContent=yi.value.length===4&&y>=mn&&y<=mx?wareki(y)+w:'西暦4けたで入力してください(例:1980)';if(yi.value.length===4)yi.blur();$('err').textContent='';});}
-function bdRead(id,need){const [mn,mx]=BD[id];const r=$(id);const g=k=>+r.querySelector(`[data-bp="${k}"]`).value;const y=g('y'),m=g('m'),d=g('d');
-  if(!y&&!m&&!d)return need?{err:'日付をすべて選んでください。'}:{v:null};
-  if(!y||!m||!d)return {err:'日付をすべて選んでください。'};
-  if(y<mn||y>mx)return {err:'年は西暦4けたで入力してください(例:1980)。'};
-  const dt=new Date(y,m-1,d);if(dt.getMonth()!==m-1)return {err:m+'月'+d+'日はありません。日付を確かめてください。'};
-  return {v:y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')};}
+const birthRule={min:1900,word:'生まれ'};
+const BD={birth:birthRule,fam:birthRule,rep:birthRule,found:{min:1800,word:'設立'}};
+function bdYearError(value,min){
+  if(!/^[0-9]{4}$/.test(value))return '年は西暦4けたで入力してください(例:1980)。';
+  if(+value<min)return min+'年以降の日付を入力してください。';
+  return '';
+}
+function bdMount(id,v){
+  const {min,word}=BD[id],r=$(id);
+  r.innerHTML=bdHTML(v,word);
+  const yi=r.querySelector('[data-bp="y"]'),wk=r.querySelector('.bdwk');
+  const clearError=()=>{$(id==='fam'?'famErr':'err').textContent='';};
+  r.querySelector('.bdin').addEventListener('change',clearError);
+  yi.addEventListener('input',()=>{
+    // 貼り付けた5桁以上の年を別の年に切り詰めない。
+    yi.value=yi.value.replace(/[^0-9]/g,'');
+    wk.textContent=bdYearError(yi.value,min)||wareki(+yi.value)+word;
+    if(yi.value.length===4)yi.blur();
+    clearError();
+  });
+}
+function bdRead(id,need){
+  const r=$(id),value=k=>r.querySelector(`[data-bp="${k}"]`).value;
+  const year=value('y'),y=+year,m=+value('m'),d=+value('d');
+  if(!year&&!m&&!d&&!need)return {v:null};
+  if(!year||!m||!d)return {err:'日付をすべて選んでください。'};
+  const err=bdYearError(year,BD[id].min);
+  if(err)return {err};
+  if(new Date(Date.UTC(y,m-1,d)).getUTCMonth()!==m-1)return {err:m+'月'+d+'日はありません。日付を確かめてください。'};
+  // ページを開いたまま年を越しても、判定の時点の日本時間で比べる。
+  if(jdn(y,m,d)>todayJ())return {err:'未来の日付は入力できません。日本時間の今日までの日付を選んでください。'};
+  return {v:year+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')};
+}
 // ---- このスマホに記憶 ----
 const STORE='kaiun-hikkoshi-v1';
 function loadSaved(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return {}}}
@@ -2252,7 +2275,6 @@ function renderFam(){
   $('famList').innerHTML=fam.map((f,i)=>`<div class="famrow"><span>${f.name}(${f.birth.replace(/-/g,'/')})</span><button type="button" data-i="${i}">外す</button></div>`).join('');
   $('famList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const o=loadSaved();o.family=(o.family||[]).filter((_,i)=>i!==+b.dataset.i);saveSaved(o);run();});
 }
-BD.fam=[1900,2026,'生まれ'];
 $('famPlus').onclick=()=>{$('famAdd').classList.remove('hidden');$('famPlus').classList.add('hidden');bdMount('fam');$('famName').value='';$('famName').focus();};
 $('famOk').onclick=()=>{const r=bdRead('fam',true);if(r.err){$('famErr').textContent=r.err;return;}const name=($('famName').value||'').trim()||('家族'+((loadSaved().family||[]).length+1));
   const o=loadSaved();o.family=(o.family||[]).concat([{name,birth:r.v}]);saveSaved(o);$('famErr').textContent='';$('famAdd').classList.add('hidden');$('famPlus').classList.remove('hidden');run();};
