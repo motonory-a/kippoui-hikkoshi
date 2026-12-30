@@ -1179,6 +1179,15 @@ footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px
 .kynext{margin:8px 0;padding-left:1.2em}.kynext li{margin:4px 0}
 .yk{border:1px solid #eadcb6;border-radius:14px;padding:12px 16px;margin:12px 0;background:#fffaf0}.yk b{font-size:20px;color:#0c1838}
 </style>
+<style>
+/* A11Y-1033 */
+:focus-visible{outline:3px solid #163e72;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+/* 拡大時は開閉ボタンの補足を下段に送る */
+.foldHead{flex-wrap:wrap;min-height:44px}
+.foldHead>span:first-child{min-width:0;flex:1 1 12em;overflow-wrap:anywhere}
+.foldHead .fi{white-space:normal;max-width:100%;margin-inline-start:auto}
+.foldHead[aria-expanded=true] .fi{text-decoration:underline}
+</style>
 </head>
 <body>
 <header class="top">
