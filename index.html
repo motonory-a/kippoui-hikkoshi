@@ -1196,7 +1196,7 @@ footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px
 .use-faq details{border-bottom:1px solid currentColor;margin:0;padding:.15rem 0}
 .use-faq p{font-size:1rem;line-height:1.8;margin:.3rem 0 .9rem}
 </style>
-</head>
+<style>body .qm,#forget,#simpleWay,#detailWay,#calToday{min-height:44px;min-width:44px}#saveLocal{width:auto}</style></head>
 <body>
 <header class="top">
   <nav class="bar"><span class="brand">開運！吉方位　引越しナビ</span><span class="links"><a href="#koyomi">今日の暦</a><a href="#form">方位を調べる</a><a href="#tips">引越しの心得</a></span></nav>
@@ -1227,6 +1227,10 @@ footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px
 
 <section class="card" id="form">
   <h2>情報を入れる</h2>
+  <label class="hint"><input type="checkbox" checked id="saveLocal"> この端末に日付・住所や位置・家族・設定を自動保存する</label>
+  <p class="hint">共有端末では入力前に外してください。オフはこのページを閉じるまで有効です。以前の保存は下の消去ボタンで消せます。</p>
+  <button type="button" class="linkbtn" id="simpleWay">日付だけで見る</button>
+  <button type="button" class="linkbtn" id="detailWay">候補地域まで調べる</button>
   <div class="seg" id="modeSeg"><button data-v="person" class="on">個人の引越し</button><button data-v="corp">法人の移転</button></div>
 
   <div id="personBox">
@@ -1283,8 +1287,8 @@ footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px
   <div class="err" id="err"></div>
   <button class="btn" id="go">引越しの日と場所を出す</button>
   </div>
-  <p class="saved" id="saved" role="status"></p>
-  <p class="hint">入力した生年月日・会社の設立日、選んだ住所と位置（現在地を含む）、家族の呼び名・生年月日、鑑定の設定は、この端末のブラウザに自動保存します。<br>地図を開くと、表示範囲と縮尺に応じた地図画像を国土地理院から読み込みます。画像の番号から、表示した地域が国土地理院に伝わります。<br>「地図で見る」を押すと、仮住まい候補の緯度と経度をURLに含めてGoogle マップを開き、その地点がGoogleに伝わります。利用状況の分析にはGoogle アナリティクスのタグを使います。閲覧や端末の情報がGoogleに送られ、Cookieが使われる場合があります。文字の表示にGoogle Fontsを利用します。<br>保存した内容は入力欄の下の「このブラウザに保存した入力を消す」で消せます。<br><button class="linkbtn" id="forget" type="button" style="padding:0">このブラウザに保存した入力を消す</button></p>
+
+  <p class="hint">入力した生年月日・会社の設立日、選んだ住所と位置（現在地を含む）、家族の呼び名・生年月日、鑑定の設定は、保存を選んだ場合にこの端末のブラウザに自動保存します。<br>地図を開くと、表示範囲と縮尺に応じた地図画像を国土地理院から読み込みます。画像の番号から、表示した地域が国土地理院に伝わります。<br>「地図で見る」を押すと、仮住まい候補の緯度と経度をURLに含めてGoogle マップを開き、その地点がGoogleに伝わります。利用状況の分析にはGoogle アナリティクスのタグを使います。閲覧や端末の情報がGoogleに送られ、Cookieが使われる場合があります。文字の表示にGoogle Fontsを利用します。<br>保存した内容は入力欄の下の「このブラウザに保存した入力を消す」で消せます。<br><span class="saved" id="saved" role="status"></span><br><button class="linkbtn" id="forget" type="button" style="padding:0">このブラウザに保存した入力を消す</button></p>
 </section>
 
 <section class="card" id="yaku">
@@ -1630,10 +1634,17 @@ function bdRead(id,need){
 }
 // ---- このスマホに記憶 ----
 const STORE='kaiun-hikkoshi-v1';
-function loadSaved(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return {}}}
-function saveSaved(o){try{localStorage.setItem(STORE,JSON.stringify(o))}catch(e){}}
+let temporary=null;
+document.getElementById('saveLocal').onchange=()=>{
+  clearTimeout(asTimer);
+  if(!$('saveLocal').checked)temporary=loadSaved();
+  else temporary=null;
+  $('saved').textContent=temporary?'このページでの変更は保存しません。':'自動保存をオンにしました。';
+};
+function loadSaved(){if(temporary)return JSON.parse(JSON.stringify(temporary));try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return {}}}
+function saveSaved(o){if(temporary){temporary=o;return;}try{localStorage.setItem(STORE,JSON.stringify(o))}catch(e){}}
 let locationRequest=0;
-function clearSaved(){try{localStorage.removeItem(STORE);return localStorage.getItem(STORE)===null;}catch(e){return false;}}
+function clearSaved(){if(temporary)temporary={};try{localStorage.removeItem(STORE);return localStorage.getItem(STORE)===null;}catch(e){return false;}}
 
 let DATA=null,PREFS=[];
 const $=id=>document.getElementById(id);
@@ -2022,6 +2033,7 @@ function autoSave(){
   if(PICK.From)o.from=PICK.From;o.to=PICK.To||null;if(PICK.Mid)o.mid=PICK.Mid;
   saveSaved(o);
   let ok=false;try{ok=JSON.stringify(loadSaved())===JSON.stringify(o);}catch(e){}
+  if(temporary)return;
   const n=new Date();$('saved').textContent=ok?`✓ この端末のブラウザに保存しました(${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')})`:'この端末のブラウザに保存できませんでした。';
 }
 let asTimer=null;const queueSave=()=>{clearTimeout(asTimer);asTimer=setTimeout(autoSave,400);};
@@ -2230,7 +2242,8 @@ function renderCal(){
   h+='</div><p class="hint">○と金色は、大安・天赦日・一粒万倍日のどれかで、仏滅や避けたい日と重ならない日。うすい灰色は、仏滅か、避けたいとされる日です。日を押すと、くわしく見られます。</p><div id="kySelBox" aria-live="polite">'+(kySel?kyDetail(kySel,''):'')+'</div>';
   const N=[];for(let J=T;J<T+120&&N.length<6;J++)if(koyomi(J).move)N.push(J);
   h+=`<div class="kyh"><b>これからの引越しに良い日</b><ul class="kynext">${N.map(J=>{const o=koyomi(J);return `<li>${fmt(J,true,true)}　${[o.rk==='大安'?'大安':'',...o.good].filter(Boolean).join('・')}</li>`}).join('')}</ul></div><details class="mini"><summary>言葉の意味</summary><div class="note"><b>天赦日</b> 百の神様が天に昇り、すべてを赦す日とされ、年に数回だけです。<br><b>一粒万倍日</b> 一粒のもみが万倍の稲穂になるという、始めごとに良いとされる日。<br><b>寅の日・巳の日・己巳の日・甲子の日</b> 金運や始めごとに良いとされる日。<br><b>不成就日</b> 物事が成就しにくいとされる日。<br><b>三隣亡</b> 建築や引越しを避ける習わしの日。<br><b>土用</b> 立春・立夏・立秋・立冬の前の約18日。土いじりや引越しを避ける習わしがあり、「間日」は良いとされます。<br>どれも昔からの暦の習わしです。地域や流派で違いがあり、良い結果や悪い結果を約束するものではありません。</div></details>`;
-  $('kyCal').innerHTML=h;
+  $('kyCal').innerHTML='<button type="button" class="linkbtn" id="calToday">今日を見る</button>'+h+'<a href="#calToday">選んだ月の先頭へ</a> ・ <a href="#kyToday">今日の暦へ</a>';
+  $('calToday').onclick=()=>{kyM=null;kySel=todayJ();renderCal();$('kySelBox').scrollIntoView();};
 }
 function renderYaku(){
   const sv=loadSaved(),sx=sv.sex,v=bdRead('birth',false),O=$('yakuOut');if(segVal('modeSeg')!=='person'){O.innerHTML='<p>厄年は、個人の生年月日で見ます。上で「個人の引越し」を選んでください。</p>';return;}
@@ -2301,23 +2314,48 @@ function yearGoods(ky,prof){const yb=yearBoard(ky,prof);return PAL.map(p=>({p,e:
 function quickHTML(prof,title,simple){
   const T=todayJ();const ky=monthOf(T).ky;const ty=fromJdn(T).y;
   const months=solarMonths(ty-1,ty+3).filter(m=>m.end>=T).slice(0,24);
-  const fmtG=g=>g.length?g.map(x=>(x.e.best?'◎':'○')+PJ[x.p]).join(' '):'なし';
+  const markDir=(p,best)=>'<span role="img" aria-label="'+PJ[p]+(best?' 最大吉方':' 吉方')+'">'+(best?'◎':'○')+PJ[p]+'</span>';
+  const fmtG=g=>g.length?g.map(x=>markDir(x.p,x.e.best)).join(' '):'なし';
   const best=[];for(const mo of months){const c=PAL.map(p=>({p,g:monthGrade(mo,p,prof)})).filter(x=>x.g.ok&&x.g.mark==='◎');if(c.length)best.push({mo,c});if(best.length>=3)break;}
   let h=`<div class="qbox">${title||''}<div class="qstar">${prof.map(p=>STAR[p.H]).join(' / ')}</div>`;
-  h+=`<div class="qrow"><b>${ky}年の吉方位</b><span class="qdir">${fmtG(yearGoods(ky,prof))}</span></div>`;
+  h+='<p class="hint">○ 吉方　◎ 最大吉方</p>';
+  h+=`<div class="qrow"><b>${ky}年の吉方位（立春で年替わり）</b><span class="qdir">${fmtG(yearGoods(ky,prof))}</span></div>`;
   h+=`<div class="qrow"><b>${ky+1}年の吉方位</b><span class="qdir">${fmtG(yearGoods(ky+1,prof))}</span></div>`;
   h+=simple?'<div class="hint" style="margin-top:12px">近いうちに吉方位がある月</div>':'<div class="hint" style="margin-top:12px">近いうちの最大吉方'+qm('最大吉方')+'の月</div>';
-  h+=best.length?best.map(b=>`<div class="qrow"><span>${fromJdn(b.mo.start).y}年${fromJdn(b.mo.start).m}月(${fmt(Math.max(b.mo.start,T),false)}〜)</span><span class="qdir">${b.c.map(x=>'◎'+PJ[x.p]).join(' ')}</span></div>`).join(''):'<div class="hint">2年以内にはありません</div>';
+  h+=best.length?best.map(b=>`<div class="qrow"><span>${fromJdn(b.mo.start).y}年${fromJdn(b.mo.start).m}月(${fmt(Math.max(b.mo.start,T),false)}〜)</span><span class="qdir">${b.c.map(x=>markDir(x.p,true)).join(' ')}</span></div>`).join(''):'<div class="hint">2年以内にはありません</div>';
   h+='<div class="hint">年は立春(2月4日ごろ)で切り替わります。</div></div>';
   return h;
 }
 let quickShown=null;
+function invalidateInput(){
+  quickShown=null;
+  $('quick').replaceChildren();
+  $('err1').textContent=$('err').textContent='';
+  $('result').classList.add('hidden');
+  STATE=null;
+}
+for(const type of ['input','change','click']){
+  $('form').addEventListener(type,e=>{
+    if(type==='click'?e.target.closest('#modeSeg button,#forget'):e.target.closest('#birth,#found,#rep'))invalidateInput();
+  },true);
+}
+let simpleOnly=false;
+$('simpleWay').onclick=()=>{simpleOnly=true;$('step2').classList.add('hidden');$('modeSeg').scrollIntoView();};
+$('detailWay').onclick=()=>{simpleOnly=false;$('step2').classList.remove('hidden');$('modeSeg').scrollIntoView();};
+
 $('quickGo').onclick=async()=>{
-  const q=quickProfiles();if(q.err){$('err1').textContent=q.err;return;}$('err1').textContent='';
+  const q=quickProfiles();if(q.err){
+    invalidateInput();
+    const root=$(segVal('modeSeg')==='person'?'birth':'found');
+    const year=root.querySelector('[data-bp=y]');
+    if(!year.value||year.value.length!==4)year.focus();
+    else $('err1').textContent=q.err;
+    return;
+  }$('err1').textContent='';
   quickShown=q.list;
   $('quick').innerHTML=quickHTML(quickShown)+'<button class="btn sub next" type="button" id="toStep2">住所を入れて、引越しの日と場所を出す</button>';
   $('toStep2').onclick=()=>{$('step2').classList.remove('hidden');$('step2').scrollIntoView({behavior:'smooth'});};
-  $('step2').classList.remove('hidden');queueSave();
+  if(!simpleOnly)$('step2').classList.remove('hidden');queueSave();
 };
 
 // ===== 星のURL(#star-1〜9) =====
